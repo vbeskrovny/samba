@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Users · Samba{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% if not admins %}<p class="notice warn">No GUI admin is set here yet, so the GUI_ADMINS setting on the server decides who may log in. Make someone a GUI admin to manage this here; you stay an admin too.</p>{% endif %}
+<div class="card list">
+  {% for name, shares in rows %}
+  <div class="row">
+    <div><strong>{{ name }}</strong>{% if name in admins %} <span class="tag">GUI admin</span>{% endif %}<small>{{ shares | join(', ') if shares else 'Open shares only' }}</small></div>
+    <form method="post" action="{{ url_for('set_admin', name=name) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="admin" value="{{ 'off' if name in admins else 'on' }}">
+      <button class="plain">{{ 'Remove GUI admin' if name in admins else 'Make GUI admin' }}</button></form>
+    <details>
+      <summary>Change password</summary>
+      <form method="post" action="{{ url_for('set_password', name=name) }}" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>New password <input type="password" name="password" autocomplete="new-password" required></label>
+        <label>Repeat it <input type="password" name="confirm" autocomplete="new-password" required></label>
+        <button>Save password</button>
+      </form>
+    </details>
+    <details>
+      <summary>Rename</summary>
+      <form method="post" action="{{ url_for('rename_user', name=name) }}" class="stack" data-confirm="Rename {{ name }}? Their open connections end, and they log in with the new name and the same password."><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>New name <input name="new_name" value="{{ name }}" autocomplete="off" autocapitalize="none" required></label>
+        <button>Rename</button>
+      </form>
+    </details>
+    <form method="post" action="{{ url_for('delete_user', name=name) }}" data-confirm="Delete {{ name }}? They are disconnected and lose access to every share.{% if shares %} A share with no users left is switched off.{% endif %}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="danger">Delete</button></form>
+  </div>
+  {% else %}<p>No users yet.</p>{% endfor %}
+</div>
+<section class="card">
+  <h2>Add a user</h2>
+  <form method="post" class="grid"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Name <input name="name" autocomplete="off" autocapitalize="none" required></label>
+    <label>Password <input type="password" name="password" autocomplete="new-password" required></label>
+    <label>Repeat it <input type="password" name="confirm" autocomplete="new-password" required></label>
+    <button>Add user</button>
+  </form>
+</section>
+{% endblock %}

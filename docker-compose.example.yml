@@ -1,0 +1,47 @@
+# Example: copy to docker-compose.yml (not tracked by git) and adjust the
+# mounts. Users, shares, admins and other settings are managed in the GUI.
+# Host folders to share are mounted under /mnt.
+services:
+  samba:
+    build:
+      context: .
+      target: samba
+    image: samba-local
+    container_name: samba
+    # Samba ties its identity (SID) to the hostname, so keep it fixed.
+    hostname: samba
+    restart: unless-stopped
+    ports:
+      - "445:445"
+      - "139:139"
+    volumes:
+      # A host folder to share; created on the first start if missing.
+      - ./data:/mnt/data
+      # USB drives, mounted on the host by /etc/fstab; rslave shows drives
+      # mounted later. Shares under /mnt/usb work as root.
+      # - type: bind
+      #   source: /mnt/usb
+      #   target: /mnt/usb
+      #   bind:
+      #     propagation: rslave
+      - ./samba-users:/data/users:ro
+      - ./samba-status:/data/status
+      - ./samba-private:/var/lib/samba/private
+
+  samba-gui:
+    build:
+      context: .
+      target: gui
+    image: samba-gui-local
+    restart: unless-stopped
+    environment:
+      # Who may log in to the GUI until GUI admins are set on its Users page.
+      GUI_ADMINS: admin
+    ports:
+      - "8445:8445"
+    volumes:
+      - ./samba-users:/data/users
+      - ./samba-status:/data/status:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

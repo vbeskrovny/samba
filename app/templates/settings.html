@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Settings · Samba{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<section class="card">
+  <h2>Server</h2>
+  <form method="post" class="grid"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Workgroup <input name="workgroup" value="{{ settings.workgroup }}" maxlength="15" required autocomplete="off"></label>
+    <label>Description <input name="server_string" value="{{ settings.server_string }}" maxlength="60" required autocomplete="off"></label>
+    <button>Save</button>
+  </form>
+  <small>Windows shows the description next to the server. The workgroup matters only for old network browsing.</small>
+</section>
+{% endblock %}

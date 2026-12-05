@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Samba{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% if session.login %}
+<header>
+  <strong>Samba</strong>
+  <nav>
+    <a href="{{ url_for('users') }}" {% if request.path.startswith('/users') %}aria-current="page"{% endif %}>Users</a>
+    <a href="{{ url_for('groups') }}" {% if request.path.startswith('/groups') %}aria-current="page"{% endif %}>Groups</a>
+    <a href="{{ url_for('shares') }}" {% if request.path.startswith('/shares') %}aria-current="page"{% endif %}>Shares</a>
+    <a href="{{ url_for('connections') }}" {% if request.path.startswith('/connections') %}aria-current="page"{% endif %}>Connections</a>
+    <a href="{{ url_for('settings') }}" {% if request.path.startswith('/settings') %}aria-current="page"{% endif %}>Settings</a>
+  </nav>
+  {% if status %}<span id="status" class="status {{ status.state }}" data-url="{{ url_for('status') }}" role="status">{{ status.state }}</span>{% endif %}
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="plain">Log out</button></form>
+</header>
+{% endif %}
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="notice {{ category }}" role="alert">{{ message }}</p>
+  {% endfor %}
+  <div id="messages">{% for message in (status.messages if status else []) %}<p class="notice {{ 'error' if status.state == 'failed' else 'warn' }}">{{ message }}</p>{% endfor %}</div>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

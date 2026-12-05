@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_folder.html" import folder_field %}
+{% block title %}{{ replaces or 'New share' }} · Samba{% endblock %}
+{% block content %}
+<h1>{{ replaces or 'New share' }}</h1>
+<form method="post" class="card stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Name <input name="name" value="{{ share.name }}" autocomplete="off" required></label>
+  {{ folder_field('path', share.path, 'Folder', 'Any folder in the samba container. Your host folders are under /mnt; new folders can be created there with Browse, but not directly in /mnt or /mnt/usb.') }}
+  <label>Comment <input name="comment" value="{{ share.comment }}" maxlength="60"></label>
+  <label class="check"><input type="checkbox" name="browseable" {% if share.browseable %}checked{% endif %}> Show in the network list</label>
+  <fieldset class="recycle-choice">
+    <legend>Recycle bin</legend>
+    <label class="check"><input type="checkbox" name="recycle" {% if share.recycle %}checked{% endif %}> Keep deleted files in the hidden .deleted folder</label>
+    <label class="for-recycle">Empty automatically after
+      <span class="with-unit"><input type="number" name="recycle_days" min="0" max="{{ MAX_RECYCLE_DAYS }}" value="{{ share.recycle_days }}" inputmode="numeric"> days</span>
+      <small>0 keeps deleted files until you empty the bin on the Shares page. Days count from when the cleanup first finds a file, which it checks every 6 hours.</small></label>
+  </fieldset>
+  <fieldset class="access-choice">
+    <legend>Who can use it</legend>
+    <label class="check"><input type="radio" name="access" value="everyone" {% if share.guest %}checked{% endif %}> Everyone, without a password</label>
+    <div class="for-everyone">
+      <select name="guest" aria-label="Access for everyone">
+        <option value="read" {% if share.guest == READ %}selected{% endif %}>Read only</option>
+        <option value="write" {% if share.guest == WRITE %}selected{% endif %}>Read and write</option>
+      </select>
+    </div>
+    <label class="check"><input type="radio" name="access" value="users" {% if not share.guest %}checked{% endif %}> Selected users and groups</label>
+    <div class="for-users">
+      {% for kind, items, current in [('group', groups, share.groups), ('user', names, share.users)] %}{% for name in items %}
+      <label class="user"><span>{{ name }}{% if kind == 'group' %} <span class="tag">group</span>{% endif %}</span>
+        <select name="{{ kind }}-{{ name }}">
+          <option value="none">{{ 'No access' if kind == 'group' or not groups else 'Only through groups' }}</option>
+          <option value="read" {% if current.get(name) == READ %}selected{% endif %}>Read only</option>
+          <option value="write" {% if current.get(name) == WRITE %}selected{% endif %}>Read and write</option>
+        </select></label>
+      {% endfor %}{% endfor %}
+      {% if not names %}<p>Add a user first.</p>{% endif %}
+      {% if groups %}<small>If someone has access in more than one way, the higher level counts.</small>{% endif %}
+    </div>
+  </fieldset>
+  <div class="actions"><button>Save share</button> <a href="{{ url_for('shares') }}">Cancel</a></div>
+</form>
+{% endblock %}

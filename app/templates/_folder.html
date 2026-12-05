@@ -1,0 +1,19 @@
+{# A folder input with a browser that asks the samba container. #}
+{% macro folder_field(name, value, label, help='') %}
+<div class="folder-field">
+  <label>{{ label }}
+    <span class="with-button"><input name="{{ name }}" value="{{ value }}" required data-folder-input>
+      <button type="button" class="plain browse" data-url="{{ url_for('folders') }}" aria-expanded="false">Browse</button></span>
+    {% if help %}<small>{{ help }}</small>{% endif %}</label>
+  <div class="browser" hidden data-new-url="{{ url_for('new_folder') }}">
+    <nav class="crumbs" aria-label="Current folder"></nav>
+    <p class="browser-note" role="status"></p>
+    <ul class="folders"></ul>
+    <div class="new-folder" hidden>
+      <input class="new-name" aria-label="New folder name" placeholder="New folder name" autocomplete="off">
+      <button type="button" class="plain create">Create folder</button>
+    </div>
+    <div class="actions"><button type="button" class="use">Use this folder</button> <button type="button" class="plain close">Close</button></div>
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,18 @@
+# Only the project itself is tracked. Everything else in this folder
+# (users, password hashes, Samba state, backups, shared files and this
+# machine's docker-compose.yml) stays out of git.
+/*
+!/.gitignore
+!/.dockerignore
+!/Dockerfile
+!/README.md
+!/docker-compose.example.yml
+!/manage-samba-users.sh
+!/app/
+!/tests/
+!/samba-users/
+/samba-users/*
+!/samba-users/.gitkeep
+
+__pycache__/
+*.pyc

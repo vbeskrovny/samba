@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Shares · Samba{% endblock %}
+{% block content %}
+<div class="title"><h1>Shares</h1><a class="button" href="{{ url_for('new_share') }}">Add share</a></div>
+<div class="card list">
+  {% for share, effective in rows %}
+  <div class="row">
+    <div><strong>{{ share.name }}</strong>{% if not share.browseable %} <span class="tag">hidden</span>{% endif %}<small>{{ share.path }}{% if share.comment %} · {{ share.comment }}{% endif %}</small></div>
+    <div class="access">
+      {% if share.guest %}Everyone <small>{{ 'read and write' if share.guest == WRITE else 'read only' }}</small>
+      {% else %}{% for name, level in share.groups.items() %}<div>{{ name }} <span class="tag">group</span> <small>{{ 'read and write' if level == WRITE else 'read only' }}</small></div>{% endfor %}{% for name, level in share.users.items() %}<div>{{ name }} <small>{{ 'read and write' if level == WRITE else 'read only' }}</small></div>{% endfor %}{% if not effective.users %}<span class="tag">off, no users</span>{% endif %}{% endif %}
+    </div>
+    <div class="bin">
+      {% set last = recycle.get('shares', {}).get(share.name) %}
+      {% if share.recycle %}Recycle bin <small>{{ 'emptied after %d days' % share.recycle_days if share.recycle_days else 'kept until emptied' }}</small>{% else %}<small>No recycle bin</small>{% endif %}
+      {% if share.name in recycle.get('running', []) %}<small>Emptying…</small>
+      {% elif last %}<small>{{ 'Emptied' if last.manual else 'Cleaned up' }} {{ last.time | utc }}: {% if last.error %}{{ last.error }}{% else %}{{ last.removed }} file(s), {{ last.freed | size }}{% if last.failed %}, {{ last.failed }} could not be deleted{% endif %}{% endif %}</small>{% endif %}
+      <form method="post" action="{{ url_for('empty_bin', name=share.name) }}" data-confirm="Permanently delete everything in the recycle bin of {{ share.name }}?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="plain small">Empty bin</button></form>
+    </div>
+    <a class="button plain" href="{{ url_for('edit_share', name=share.name) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_share', name=share.name) }}" data-confirm="Stop sharing {{ share.name }}? The files stay on disk."><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="danger">Delete</button></form>
+  </div>
+  {% else %}<p>No shares yet.</p>{% endfor %}
+</div>
+{% endblock %}
