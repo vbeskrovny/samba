@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/.dockerignore
+!/.gitea/
 !/Dockerfile
 !/README.md
 !/docker-compose.example.yml
