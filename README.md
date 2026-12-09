@@ -1,5 +1,7 @@
 # Samba server
 
+Source: https://github.com/vbeskrovny/samba
+
 Our own Alpine-based Samba image, plus a web GUI in a second container
 that manages users, groups, shares, folders and server settings. Changes
 apply within seconds, without a restart.
