@@ -43,6 +43,11 @@ docker compose up -d
 
 `docker-compose.yml` is this machine's deployment and stays out of git.
 
+Prebuilt images for amd64 and arm64 are on Docker Hub as
+`vbeskrovny/samba` and `vbeskrovny/samba-gui`. To use them instead of
+building, remove the `build:` blocks in `docker-compose.yml` and set
+`image: vbeskrovny/samba` and `image: vbeskrovny/samba-gui`.
+
 ## Layout
 
 ```
