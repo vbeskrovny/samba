@@ -11,6 +11,7 @@
 !/manage-samba-users.sh
 !/app/
 !/tests/
+!/screenshots/
 !/samba-users/
 /samba-users/*
 !/samba-users/.gitkeep

@@ -270,3 +270,8 @@ def test_rename_group_page(admin, store):
     post(admin, "/groups/family/rename", "/groups", new_name="home")
     assert store.groups() == {"home": ["bob"]}
     assert 'action="/groups/home/rename"' in admin.get("/groups").text
+
+
+def test_hidden_panels_stay_hidden(client):
+    css = client.get("/static/style.css").text
+    assert "[hidden] { display: none !important; }" in css

@@ -11,6 +11,8 @@
   --warn: light-dark(#8a5a00, #e6b450);
   --error: light-dark(#b3261e, #ff8a80);
 }
+/* Elements with display rules below must still hide. */
+[hidden] { display: none !important; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1.25rem; background: var(--card); border-bottom: 1px solid var(--line); }

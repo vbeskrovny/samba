@@ -11,6 +11,15 @@ apply within seconds, without a restart.
   users as GUI admin on the **Users** page. Until the first one is marked
   there, the users in `GUI_ADMINS` (`docker-compose.yml`) may log in.
 
+## Screenshots
+
+| | |
+|---|---|
+| <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/01-login.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/01-login.png" alt="Login" width="400"></a><br>Login | <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/02-users.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/02-users.png" alt="Users" width="400"></a><br>Users |
+| <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/03-groups.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/03-groups.png" alt="Groups" width="400"></a><br>Groups | <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/04-shares.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/04-shares.png" alt="Shares" width="400"></a><br>Shares |
+| <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/05-share-form.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/05-share-form.png" alt="Share form" width="400"></a><br>Share form | <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/06-browse.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/06-browse.png" alt="Folder browser" width="400"></a><br>Folder browser |
+| <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/07-connections.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/07-connections.png" alt="Connections" width="400"></a><br>Connections | <a href="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/08-settings.png"><img src="https://raw.githubusercontent.com/vbeskrovny/samba/main/screenshots/08-settings.png" alt="Settings" width="400"></a><br>Settings |
+
 ## In the GUI
 
 | Page | What you can do |
@@ -102,6 +111,7 @@ docker-compose.example.yml  # example for docker-compose.yml (not in git)
 Dockerfile                  # targets: samba, gui, test
 app/                        # GUI, command line and sync process (Python)
 tests/                      # unit and integration tests
+screenshots/                # pictures of the GUI for this README
 manage-samba-users.sh       # manage users from the command line
 samba-users/smbusers        # users with hashed passwords (smbpasswd format)
 samba-users/shares.json     # shares, groups and settings
