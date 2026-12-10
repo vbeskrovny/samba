@@ -371,6 +371,7 @@ def main() -> None:
     from waitress import serve
 
     store = Store(os.environ.get("USERS_DIR", "/data/users"))
+    store.create_missing()
     status_file = Path(os.environ.get("STATUS_DIR", "/data/status")) / "status.json"
     admins = set(os.environ.get("GUI_ADMINS", "").replace(",", " ").split())
     serve(create_app(store, status_file, admins), host="0.0.0.0", port=8445, threads=8)

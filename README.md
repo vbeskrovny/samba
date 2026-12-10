@@ -45,10 +45,55 @@ docker compose up -d
 
 `docker-compose.yml` is this machine's deployment and stays out of git.
 
+### With the Docker Hub images
+
 Prebuilt images for amd64 and arm64 are on Docker Hub as
-`vbeskrovny/samba` and `vbeskrovny/samba-gui`. To use them instead of
-building, remove the `build:` blocks in `docker-compose.yml` and set
-`image: vbeskrovny/samba` and `image: vbeskrovny/samba-gui`.
+`vbeskrovny/samba` and `vbeskrovny/samba-gui`. Without cloning the
+repository, put this into an empty folder as `docker-compose.yml`:
+
+```yaml
+services:
+  samba:
+    image: vbeskrovny/samba
+    container_name: samba
+    # Samba ties its identity (SID) to the hostname, so keep it fixed.
+    hostname: samba
+    restart: unless-stopped
+    ports:
+      - "445:445"
+      - "139:139"
+    volumes:
+      # Host folders to share, mounted under /mnt.
+      - ./data:/mnt/data
+      - ./samba-users:/data/users:ro
+      - ./samba-status:/data/status
+      - ./samba-private:/var/lib/samba/private
+
+  samba-gui:
+    image: vbeskrovny/samba-gui
+    restart: unless-stopped
+    environment:
+      # Who may log in to the GUI until GUI admins are set on its Users page.
+      GUI_ADMINS: admin
+    ports:
+      - "8445:8445"
+    volumes:
+      - ./samba-users:/data/users
+      - ./samba-status:/data/status:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+```
+
+Then create the first user, `admin`, and start:
+
+```
+read -rs -p "Password: " PASS; echo
+printf '%s\n' "$PASS" | docker compose run --rm -T samba-gui python3 -m app.cli add admin
+docker compose up -d
+```
+
+Log in to the GUI as `admin` with that password.
 
 ## Layout
 

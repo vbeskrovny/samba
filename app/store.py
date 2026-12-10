@@ -257,6 +257,9 @@ def write_atomic(path: Path, text: str, mode: int = 0o600) -> None:
         raise
 
 
+EMPTY_SHARES = '{"shares": []}'
+
+
 class Store:
     def __init__(self, folder: str | Path):
         self.folder = Path(folder)
@@ -269,6 +272,17 @@ class Store:
             return (self.users_file.read_text("utf-8"), self.shares_file.read_text("utf-8"))
         except (OSError, UnicodeDecodeError) as error:
             raise StoreError(f"Can't read the user or share file: {error}") from error
+
+    def create_missing(self) -> None:
+        """Start a new install with no users and no shares.
+
+        Only the GUI and the command line do this. The sync never does, so a
+        file that disappears while Samba runs keeps the last working state.
+        """
+        with self._lock():
+            for path, text in ((self.users_file, ""), (self.shares_file, EMPTY_SHARES)):
+                if not path.exists():
+                    write_atomic(path, text)
 
     def digest(self) -> str:
         return digest(*self.read())

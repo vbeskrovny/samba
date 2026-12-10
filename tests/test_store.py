@@ -4,7 +4,7 @@ import pytest
 
 from app.cli import main as cli
 from app.nthash import md4, nt_hash
-from app.store import Settings, Share, StoreError, check_share, expand_groups, parse_groups, parse_shares, parse_users
+from app.store import Settings, Share, Store, StoreError, check_share, expand_groups, parse_groups, parse_shares, parse_users
 
 
 @pytest.mark.parametrize("data, expected", [
@@ -265,3 +265,22 @@ def test_rename_group(store):
                             ("home", "Bad Name", "Group names")]:
         with pytest.raises(StoreError, match=error):
             store.rename_group(old, new)
+
+
+def test_new_install_starts_empty(tmp_path):
+    store = Store(tmp_path)
+    with pytest.raises(StoreError, match="Can't read"):
+        store.users()
+    store.create_missing()
+    assert (store.users(), store.shares(), store.groups(), store.settings()) == ([], [], {}, Settings())
+    store.add_user("admin", "secret")
+    store.create_missing()  # existing files are kept
+    assert [user.name for user in store.users()] == ["admin"] and store.shares() == []
+
+
+def test_cli_on_a_new_install(tmp_path, monkeypatch):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO("secret\n"))
+    assert cli(["add", "admin"], Store(tmp_path)) == 0
+    assert [user.name for user in Store(tmp_path).users()] == ["admin"]

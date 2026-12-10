@@ -12,6 +12,7 @@ def main(args: list[str], store: Store) -> int:
         return sys.stdin.readline().rstrip("\n")
 
     try:
+        store.create_missing()
         match args:
             case ["add", name]:
                 store.add_user(name, password())
